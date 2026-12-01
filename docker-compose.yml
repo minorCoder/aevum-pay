@@ -1,0 +1,13 @@
+services:
+  aevum-pay:
+    build: .
+    ports:
+      - "3088:3088"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=3088
+      - AEVUM_RPC_URL=https://rpc-test.qday.info
+      - AEVUM_CHAIN_ID=44005
+      - TUSD8_ADDRESS=0x456569838f1d43009A91ebA4263147Afd7233483
