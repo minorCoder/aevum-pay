@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AevumPay · Gasless tUSD8 Invoice & Milestone Escrow on QDay Aevum</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark">A</div>
+        <div>
+          <h1>AevumPay</h1>
+          <p class="tagline">Gasless EIP-3009 tUSD8 Invoices · Confirmation of Payee · Milestone Escrow</p>
+        </div>
+      </div>
+      <div class="net-controls">
+        <span id="rpcBadge" class="pill pill-cyan">QDay Aevum · Chain 44005</span>
+        <button id="connectBtn" class="btn btn-primary">Connect Wallet / Add Aevum</button>
+      </div>
+    </header>
+
+    <section class="stats-bar">
+      <div class="stat">
+        <span class="label">Stablecoin Asset</span>
+        <strong class="mono">tUSD8 (6 dec · EIP-3009)</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Payer Gas Cost</span>
+        <strong class="emerald">$0 tQDAY (Relayer Sponsored)</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Connected Wallet</span>
+        <strong id="walletText" class="mono">Demo Mode (No Wallet)</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Live Balance</span>
+        <strong id="balanceText" class="mono">—</strong>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="ai">AI Payment Composer</button>
+      <button class="tab" data-tab="invoices">Gasless Invoices</button>
+      <button class="tab" data-tab="escrows">Milestone Escrows</button>
+      <button class="tab" data-tab="payees">Payee Directory (CoP)</button>
+    </nav>
+
+    <main>
+      <!-- AI Composer -->
+      <section id="tab-ai" class="panel active">
+        <div class="card">
+          <h2>Natural-Language AI Payment Composer</h2>
+          <p class="muted">Describe an invoice or milestone escrow in plain English. AevumPay verifies the payee handle via Confirmation of Payee (CoP) and builds an EIP-3009 gasless payload.</p>
+          <textarea id="aiPrompt" rows="3" placeholder="e.g. Create a 2 milestones escrow for @designstudio totaling 3.5 tUSD8 for landing page redesign due in 7 days"></textarea>
+          <div class="row-actions">
+            <button id="parseBtn" class="btn btn-primary">Parse with AI Composer</button>
+            <button id="sampleInvoiceBtn" class="btn btn-ghost">Try Invoice Example</button>
+            <button id="sampleEscrowBtn" class="btn btn-ghost">Try Escrow Example</button>
+          </div>
+          <div id="aiResult" class="ai-preview hidden"></div>
+        </div>
+      </section>
+
+      <!-- Invoices -->
+      <section id="tab-invoices" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create tUSD8 Invoice</h2>
+            <label>Payee Handle or 0x Address</label>
+            <input id="invMerchant" placeholder="@designstudio or 0x..." value="@designstudio" />
+            <label>Amount (tUSD8)</label>
+            <input id="invAmount" type="number" step="0.01" value="1.5" />
+            <label>Memo</label>
+            <input id="invMemo" placeholder="Smart contract milestone #1" value="API Integration Sprint" />
+            <button id="createInvBtn" class="btn btn-primary full">Create Invoice</button>
+          </div>
+          <div class="card">
+            <h2>Active Invoices</h2>
+            <div id="invoiceList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Escrows -->
+      <section id="tab-escrows" class="panel">
+        <div class="card">
+          <h2>Active Milestone Escrows (Safety-Controlled)</h2>
+          <p class="muted">Release milestones individually upon delivery, or invoke deadline expiry refund to reclaim unreleased tUSD8.</p>
+          <div id="escrowList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Payees -->
+      <section id="tab-payees" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Register Confirmation-of-Payee Handle</h2>
+            <label>Handle</label>
+            <input id="copHandle" placeholder="@yourstudio" />
+            <label>Display Name</label>
+            <input id="copName" placeholder="Your Studio Name" />
+            <label>Aevum Wallet Address (0x...)</label>
+            <input id="copWallet" placeholder="0x..." />
+            <button id="registerCopBtn" class="btn btn-primary full">Register Verified Payee</button>
+          </div>
+          <div class="card">
+            <h2>Verified Payee Registry</h2>
+            <div id="payeeList" class="list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
