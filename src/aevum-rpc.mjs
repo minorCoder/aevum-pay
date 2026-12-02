@@ -8,7 +8,8 @@ export const AEVUM_CONFIG = {
   explorerUrl: process.env.AEVUM_EXPLORER_URL || "https://explorer-test.qday.info",
   nativeCurrency: { name: "tQDAY", symbol: "tQDAY", decimals: 18 },
   tusd8Address: process.env.TUSD8_ADDRESS || "0x456569838f1d43009A91ebA4263147Afd7233483",
-  escrowAddress: process.env.ESCROW_CONTRACT_ADDRESS || "",
+  escrowAddress: process.env.ESCROW_CONTRACT_ADDRESS || "0x81Dff1486572D465BAFA3989Ca69DCEDc5124C24",
+  deployBlock: Number(process.env.ESCROW_DEPLOY_BLOCK || 4650222),
   tusd8Decimals: 6,
   maxLogBlockRange: 1000,
   legacyGasPriceHex: "0x3b9aca00", // 1 gwei
