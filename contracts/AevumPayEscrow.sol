@@ -58,6 +58,16 @@ contract AevumPayEscrow {
     ITUSD8 public immutable tusd8;
     uint256 private _locked = 1;
 
+    // EIP-3009 ReceiveWithAuthorization signature payload
+    struct Eip3009Auth {
+        uint256 validAfter;
+        uint256 validBefore;
+        bytes32 nonce;
+        uint8 v;
+        bytes32 r;
+        bytes32 s;
+    }
+
     // 1) Confirmation of Payee (CoP) Registry
     struct PayeeProfile {
         address wallet;
@@ -228,12 +238,7 @@ contract AevumPayEscrow {
     function payInvoiceWithAuthorization(
         uint256 invoiceId,
         address payer,
-        uint256 validAfter,
-        uint256 validBefore,
-        bytes32 nonce,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
+        Eip3009Auth calldata auth
     ) external nonReentrant {
         Invoice storage inv = invoices[invoiceId];
         _validateOpenInvoice(inv, payer);
@@ -242,7 +247,17 @@ contract AevumPayEscrow {
         inv.payer = payer;
 
         // Pull tUSD8 directly into this contract via EIP-3009 authorization, then forward to merchant
-        tusd8.receiveWithAuthorization(payer, address(this), inv.amount, validAfter, validBefore, nonce, v, r, s);
+        tusd8.receiveWithAuthorization(
+            payer,
+            address(this),
+            inv.amount,
+            auth.validAfter,
+            auth.validBefore,
+            auth.nonce,
+            auth.v,
+            auth.r,
+            auth.s
+        );
         if (!tusd8.transfer(inv.merchant, inv.amount)) revert TransferFailed();
 
         emit InvoicePaid(invoiceId, payer, inv.merchant, inv.amount, true);
@@ -267,10 +282,9 @@ contract AevumPayEscrow {
         string[] calldata milestoneTitles
     ) external nonReentrant returns (uint256 escrowId) {
         uint256 total = _validateAndCalcMilestones(payee, deadline, milestoneAmounts, milestoneTitles);
-        escrowId = _storeEscrow(msg.sender, payee, arbiter, total, deadline, title, milestoneAmounts, milestoneTitles);
+        escrowId = _storeEscrow(msg.sender, payee, arbiter, total, deadline, title, milestoneAmounts, milestoneTitles, false);
 
         if (!tusd8.transferFrom(msg.sender, address(this), total)) revert TransferFailed();
-        emit EscrowCreated(escrowId, msg.sender, payee, arbiter, total, deadline, false, title);
     }
 
     /// @notice Gasless EIP-3009 milestone escrow funding via relayer ($0 tQDAY needed by payer)
@@ -282,19 +296,26 @@ contract AevumPayEscrow {
         string calldata title,
         uint256[] calldata milestoneAmounts,
         string[] calldata milestoneTitles,
-        uint256 validAfter,
-        uint256 validBefore,
-        bytes32 nonce,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
+        Eip3009Auth calldata auth
     ) external nonReentrant returns (uint256 escrowId) {
         if (payer == address(0)) revert InvalidAddress();
         uint256 total = _validateAndCalcMilestones(payee, deadline, milestoneAmounts, milestoneTitles);
-        escrowId = _storeEscrow(payer, payee, arbiter, total, deadline, title, milestoneAmounts, milestoneTitles);
+        _receiveAuth(payer, total, auth);
+        escrowId = _storeEscrow(payer, payee, arbiter, total, deadline, title, milestoneAmounts, milestoneTitles, true);
+    }
 
-        tusd8.receiveWithAuthorization(payer, address(this), total, validAfter, validBefore, nonce, v, r, s);
-        emit EscrowCreated(escrowId, payer, payee, arbiter, total, deadline, true, title);
+    function _receiveAuth(address payer, uint256 amount, Eip3009Auth calldata auth) internal {
+        tusd8.receiveWithAuthorization(
+            payer,
+            address(this),
+            amount,
+            auth.validAfter,
+            auth.validBefore,
+            auth.nonce,
+            auth.v,
+            auth.r,
+            auth.s
+        );
     }
 
     function releaseMilestone(uint256 escrowId, uint256 milestoneIndex) external nonReentrant {
@@ -393,7 +414,8 @@ contract AevumPayEscrow {
         uint64 deadline,
         string calldata title,
         uint256[] calldata amounts,
-        string[] calldata titles
+        string[] calldata titles,
+        bool gasless
     ) internal returns (uint256 escrowId) {
         escrowId = nextEscrowId++;
         escrows[escrowId] = Escrow({
@@ -410,5 +432,6 @@ contract AevumPayEscrow {
         for (uint256 i = 0; i < amounts.length; i++) {
             _escrowMilestones[escrowId].push(Milestone({amount: amounts[i], title: titles[i], released: false}));
         }
+        emit EscrowCreated(escrowId, payer, payee, arbiter, total, deadline, gasless, title);
     }
 }
