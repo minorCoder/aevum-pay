@@ -2,6 +2,25 @@
 
 Built for **Aevum Builder Challenge #1 (QDay)** on **QDay Aevum Testnet (Chain ID `44005`)**.
 
+## Live QDay Aevum Testnet (`44005`) Deployment & On-Chain Proof
+
+`contracts/AevumPayEscrow.sol` is **live on QDay Aevum Testnet** (compiled with Solidity `0.8.24`, `evmVersion: "shanghai"`, optimizer `200` runs, 0 errors / 0 warnings, deployed via Legacy Type-0 transactions):
+
+| Artifact / On-Chain Action | Address / Transaction Hash | Block | Explorer Link |
+| :--- | :--- | :---: | :--- |
+| **`AevumPayEscrow` Contract** | `0x81Dff1486572D465BAFA3989Ca69DCEDc5124C24` | `#4650222` | [View Contract](https://explorer-test.qday.info/address/0x81Dff1486572D465BAFA3989Ca69DCEDc5124C24) |
+| **Contract Deployment Tx** | `0x820913b91ad7ec18711bfcc47b9e2356e753a3f0e490712d0ba43020de60fd8b` | `#4650222` | [View Tx](https://explorer-test.qday.info/tx/0x820913b91ad7ec18711bfcc47b9e2356e753a3f0e490712d0ba43020de60fd8b) |
+| **CoP `registerPayee("@aevumpay")`** | `0xb13822cc9b13ff82a8e1e2b932bc67f2380b937bf4cce191ceb826568ac1fac7` | `#4650229` | [View Tx](https://explorer-test.qday.info/tx/0xb13822cc9b13ff82a8e1e2b932bc67f2380b937bf4cce191ceb826568ac1fac7) |
+| **Invoice `createInvoice` (`1.00 tUSD8`)** | `0xf628228668c6f02e7e5f8e31efb968d9be935b13a6375329baab90849a97b291` | `#4650236` | [View Tx](https://explorer-test.qday.info/tx/0xf628228668c6f02e7e5f8e31efb968d9be935b13a6375329baab90849a97b291) |
+| **Constructor Arg (`tUSD8`)** | `0x456569838f1d43009A91ebA4263147Afd7233483` | — | [View tUSD8](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) |
+
+- **Narrated 720p Demo Video**: https://cdn.jsdelivr.net/gh/minorCoder/aevum-pay@main/aevum-pay-demo.mp4
+- **Verified On-Chain Reads** (reproducible against `https://rpc-test.qday.info`):
+  - `tusd8()` → `0x456569838f1d43009A91ebA4263147Afd7233483` (`DOMAIN_SEPARATOR` verified against EIP-712 domain `"tUSD8"` v`"2"`, Chain `44005`)
+  - `resolvePayee("@aevumpay")` → `active: true`, `wallet: 0x1725d117ED9B0CDb192B130838C1C0fEdce3B65A`
+  - `invoices(1)` → `amount: 1000000` (`1.00 tUSD8`), `status: Open`
+  - `eth_getLogs` (`#4650222..#4650272`) → emits verified `PayeeRegistered` and `InvoiceCreated` events.
+
 ## Problem Solved
 Stablecoin B2B and freelance payments break down on three real-world friction points:
 1. **Gas onboarding friction**: Payers hold stablecoins (`tUSD8`) but lack native gas (`tQDAY`).
